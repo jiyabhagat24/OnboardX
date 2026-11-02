@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnboardX</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f3f4fa; --card:#fff; --ink:#1a2036; --muted:#667085; --line:#e3e6f0;
+  --brand:#4338ca; --brand2:#6366f1; --brand-soft:#eef0ff;
+  --ok:#15803d; --ok-bg:#e7f6ec; --bad:#b91c1c; --bad-bg:#fdeceb;
+  --warn:#b45309; --warn-bg:#fff3dc; --info:#1d4ed8; --info-bg:#e8f0fe;
+  --radius:16px; --shadow:0 1px 2px rgba(20,25,50,.05),0 8px 24px rgba(20,25,50,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+
+/* top bar */
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.logo i{font-style:normal;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:600}
+nav button.on{background:var(--brand-soft);color:var(--brand)}
+.pills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:.78rem;padding:4px 10px;border-radius:99px;background:#f1f2f8;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:#f59e0b}
+.pill.good:before{background:#22c55e}
+
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+.hero h1{margin:0 0 6px;font-size:1.9rem;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted);max-width:760px}
+.hero b{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;margin-top:24px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card+.card{margin-top:20px}
+.card h2{margin:0 0 14px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:.85rem;display:grid;place-items:center;flex:none}
+.sticky .card{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
+@media(max-width:980px){.sticky .card{position:static;max-height:none;overflow:visible}}
+@media(max-width:700px){.top{position:static}.top-in{padding:12px 16px}main{padding:20px 16px 48px}.pills{margin-left:0}}
+
+/* scenario tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:4px}
+.tile:hover{border-color:var(--brand2);transform:translateY(-1px)}
+.tile.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.tile .ic{font-size:1.5rem;line-height:1}
+.tile b{font-size:.92rem}
+.expect{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#f7f8fc;color:var(--muted);font-size:.93rem}
+.expect b{color:var(--ink)}
+
+/* form */
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.fields{grid-template-columns:1fr}}
+.f label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:5px}
+.f input[type=text],.f input[type=date],.f input[type=number]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;transition:.15s}
+.f input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.f input:disabled{background:#f4f5f9;color:#a0a7b8}
+.f small{display:block;color:var(--muted);font-size:.78rem;margin-top:4px}
+.full{grid-column:1/-1}
+.sect{margin:20px 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.docs{grid-template-columns:1fr}}
+.doc{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.doc.has{border-color:#c7cbf5;background:#fafaff}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:600}
+.sw input{display:none}
+.sw .track{width:40px;height:22px;border-radius:99px;background:#cfd4e2;position:relative;transition:.2s;flex:none}
+.sw .track:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+.track{background:var(--brand)}
+.sw input:checked+.track:after{left:21px}
+.doc .sub{margin-top:10px;display:grid;gap:8px}
+.doc .sub.off{display:none}
+.pep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.pep input{margin-top:4px;width:18px;height:18px;accent-color:var(--brand)}
+.pep span small{display:block;color:var(--muted)}
+
+.go{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer;box-shadow:0 6px 16px rgba(67,56,202,.3);transition:.15s}
+.go:hover{transform:translateY(-1px)}
+.go:disabled{opacity:.6;cursor:wait;transform:none}
+.err{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bad-bg);color:var(--bad);font-weight:600;display:none}
+
+/* result */
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.empty .big{font-size:3rem;margin-bottom:6px}
+.empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:4px}
+.banner{border-radius:14px;padding:20px 22px;margin-bottom:18px;border-left:8px solid;animation:pop .35s ease}
+.banner h3{margin:0 0 4px;font-size:1.55rem;letter-spacing:-.01em}
+.banner p{margin:0}
+.banner.APPROVED{background:var(--ok-bg);border-color:var(--ok);color:#0f4d27}
+.banner.REJECTED{background:var(--bad-bg);border-color:var(--bad);color:#6e1212}
+.banner.ESCALATED{background:var(--warn-bg);border-color:#e08a00;color:#6b3a05}
+.banner.PENDING_DOCUMENTS{background:var(--info-bg);border-color:var(--info);color:#173a85}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sub-h{margin:22px 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+
+.steps{list-style:none;margin:0;padding:0}
+.step{display:flex;gap:14px;padding:4px 0 18px;position:relative}
+.step:not(:last-child):before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:2px;background:var(--line)}
+.dot{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:#eceef6;color:#98a0b5;transition:.25s}
+.step.run .dot{background:#fff;border:3px solid var(--brand2);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.done .dot{background:var(--ok);color:#fff}
+.step.skip .dot{background:#eceef6;color:#98a0b5}
+.step.hold .dot{background:var(--warn);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step b{display:block}
+.step small{color:var(--muted)}
+.step.skip b,.step.skip small{opacity:.55}
+
+.gauge-wrap{display:flex;align-items:center;gap:18px}
+.gauge{width:190px;flex:none}
+.gauge .score{font-size:2.1rem;font-weight:800}
+.gauge-text b{font-size:1.2rem}
+.gauge-text span{display:block;color:var(--muted);font-size:.88rem}
+
+.issue{border:1px solid var(--line);border-left:5px solid;border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.issue.hard{border-left-color:var(--bad)}
+.issue.soft{border-left-color:#e08a00}
+.issue .tag{float:right;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px}
+.issue.hard .tag{background:var(--bad-bg);color:var(--bad)}
+.issue.soft .tag{background:var(--warn-bg);color:var(--warn)}
+.issue p{margin:2px 0 6px}
+.issue small{color:var(--muted);display:block}
+.allgood{padding:14px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.missing{padding:14px;border-radius:10px;background:var(--info-bg);color:var(--info)}
+.missing ul{margin:6px 0 0;padding-left:20px}
+
+.slack{background:#1a1d21;color:#d1d2d3;border-radius:12px;padding:14px 16px;display:flex;gap:12px;font-size:.92rem}
+.slack .av{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;flex:none}
+.slack b{color:#fff}
+.slack .t{color:#9a9da1;font-size:.78rem;margin-left:6px}
+.slack p{margin:4px 0 0}
+.slack .k{color:#9a9da1}
+.deliv{margin:8px 0 0;color:var(--muted);font-size:.85rem}
+
+details{margin-top:20px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fafbfe}
+summary{cursor:pointer;font-weight:600;color:var(--muted)}
+details pre{white-space:pre-wrap;background:#f0f2f8;padding:10px;border-radius:8px;font-size:.82rem;overflow:auto}
+details ul{padding-left:18px;margin:8px 0}
+
+/* how it works */
+.how-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:6px 0 4px}
+.how-step{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.how-step .n{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:10px}
+.how-step b{display:block;margin-bottom:4px}
+.how-step span{color:var(--muted);font-size:.93rem}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0;color:var(--muted)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <div class="logo"><i>🛂</i>OnboardX</div>
+  <nav>
+    <button id="nav-check" class="on" onclick="show('check')">Check a customer</button>
+    <button id="nav-how" onclick="show('how')">How it works</button>
+  </nav>
+  <div class="pills" id="pills"></div>
+</div></header>
+
+<main>
+<!-- ======================= CHECK ======================= -->
+<section id="view-check">
+  <div class="hero">
+    <h1>Automatic KYC checks for new customers</h1>
+    <p>Before opening an account, a bank must verify who the customer is (<b>KYC</b>, <i>Know Your Customer</i>).
+    OnboardX does this with a team of AI agents: clean applications are <b>approved</b>, invalid ones are <b>rejected</b>,
+    and doubtful ones go to a <b>human on Slack</b>.</p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2><span class="num">1</span> Pick a customer to test</h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="expect" id="expect"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span> Check the customer's details</h2>
+        <div class="fields">
+          <div class="f full"><label for="name">Full name</label><input id="name" type="text" placeholder="e.g. Aarav Mehta" autocomplete="off"></div>
+          <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+          <div class="f"><label for="pan">PAN number</label><input id="pan" type="text" placeholder="ABCPM1234K" maxlength="10" autocomplete="off"><small>5 letters, 4 digits, 1 letter</small></div>
+          <div class="f"><label for="nationality">Nationality</label><input id="nationality" type="text"></div>
+          <div class="f"><label for="country">Country of residence</label><input id="country" type="text"></div>
+          <div class="f"><label for="occupation">Occupation</label><input id="occupation" type="text" placeholder="e.g. teacher"></div>
+          <div class="f"><label for="volume">Money expected per month (₹)</label><input id="volume" type="number" min="0" step="10000"></div>
+          <div class="full">
+            <label class="pep"><input id="pep" type="checkbox">
+              <span><b>Holds a government or political position</b><small>Called a "politically exposed person". Banks must review these more carefully.</small></span></label>
+          </div>
+        </div>
+
+        <div class="sect">Documents the customer uploaded</div>
+        <div class="docs">
+          <div class="doc" id="d-id">
+            <label class="sw">ID proof<input id="hasId" type="checkbox"><span class="track"></span></label>
+            <div class="sub f"><label for="idExpiry">Valid until</label><input id="idExpiry" type="date"></div>
+          </div>
+          <div class="doc" id="d-addr">
+            <label class="sw">Address proof<input id="hasAddr" type="checkbox"><span class="track"></span></label>
+            <div class="sub f">
+              <div><label for="addrIssue">Dated</label><input id="addrIssue" type="date"></div>
+              <div><label for="addrName">Name printed on it</label><input id="addrName" type="text"></div>
+            </div>
+          </div>
+          <div class="doc" id="d-photo"><label class="sw">Photograph<input id="hasPhoto" type="checkbox"><span class="track"></span></label></div>
+          <div class="doc" id="d-pan"><label class="sw">PAN card<input id="hasPan" type="checkbox"><span class="track"></span></label></div>
+        </div>
+
+        <button class="go" id="go" onclick="check()">🔍 Check this application</button>
+        <div class="err" id="err"></div>
+      </div>
+    </div>
+
+    <div class="sticky">
+      <div class="card" id="result">
+        <h2><span class="num">3</span> Result</h2>
+        <div class="empty"><div class="big">🛂</div><b>No result yet</b>Pick a customer on the left, then press <b style="display:inline">Check this application</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= HOW ======================= -->
+<section id="view-how" class="hidden">
+  <div class="hero"><h1>How OnboardX decides</h1>
+  <p>Four AI agents work one after another, like an assembly line. Each one passes what it found to the next.</p></div>
+  <div class="card" style="margin-top:24px">
+    <div class="how-steps">
+      <div class="how-step"><div class="n">1</div><b>Document check</b><span>Did the customer upload everything we need?</span></div>
+      <div class="how-step"><div class="n">2</div><b>Policy check</b><span>Searches the bank's KYC rulebook for the relevant rule, then checks the customer against it.</span></div>
+      <div class="how-step"><div class="n">3</div><b>Risk score</b><span>Adds up the problems into a score from 0 (safe) to 100 (very risky).</span></div>
+      <div class="how-step"><div class="n">4</div><b>Human review</b><span>If the case is unclear, writes a short summary and posts it to Slack for a person to decide.</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>The final decision</h2>
+    <table>
+      <tr><th>Situation</th><th>Outcome</th></tr>
+      <tr><td>Documents are missing</td><td>📄 Waiting for documents</td></tr>
+      <tr><td>A serious violation (underage, sanctions list)</td><td>⛔ Rejected automatically</td></tr>
+      <tr><td>No problems at all</td><td>✅ Approved automatically</td></tr>
+      <tr><td>Anything in between</td><td>👀 Sent to a human reviewer</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Words you may hear</h2>
+    <dl>
+      <dt>KYC</dt><dd>Know Your Customer: the identity checks banks must do before opening an account.</dd>
+      <dt>PEP</dt><dd>Politically exposed person, such as a government official. They need extra checks.</dd>
+      <dt>Sanctions list</dt><dd>A blacklist of people and groups that banks must not serve.</dd>
+      <dt>RAG</dt><dd>The agent first <i>searches</i> the policy for the relevant rule, then applies it, so every decision points to a real rule.</dd>
+      <dt>n8n</dt><dd>An automation tool that carries the escalation message to Slack.</dd>
+    </dl>
+    <p style="color:var(--muted);margin-top:16px;font-size:.9rem">All rules and names in this demo are fictional and simplified. It is a learning project, not a real compliance system.</p>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let samples = [], sel = 0;
+
+function show(v){
+  $('#view-check').classList.toggle('hidden', v !== 'check');
+  $('#view-how').classList.toggle('hidden', v !== 'how');
+  $('#nav-check').classList.toggle('on', v === 'check');
+  $('#nav-how').classList.toggle('on', v === 'how');
+  window.scrollTo({top:0});
+}
+
+async function init(){
+  const [st, sm] = await Promise.all([fetch('/api/status').then(r => r.json()), fetch('/api/samples').then(r => r.json())]);
+  const pill = (ok, text) => `<span class="pill ${ok ? 'good' : ''}">${esc(text)}</span>`;
+  $('#pills').innerHTML =
+    pill(st.engine === 'langgraph', 'Agents: ' + st.engine) +
+    pill(st.retrieval === 'chromadb', 'Policy search: ' + st.retrieval) +
+    pill(st.slack_live, st.slack_live ? 'Slack: connected' : 'Slack: demo mode');
+  samples = sm;
+  $('#tiles').innerHTML = samples.map((s, i) =>
+    `<button class="tile" id="tile-${i}" onclick="pick(${i})"><span class="ic">${s.icon}</span><b>${esc(s.title)}</b></button>`).join('');
+  ['hasId','hasAddr'].forEach(id => $('#'+id).addEventListener('change', syncDocs));
+  ['hasPhoto','hasPan'].forEach(id => $('#'+id).addEventListener('change', syncDocs));
+  pick(0);
+}
+
+function pick(i){
+  sel = i;
+  samples.forEach((_, j) => $('#tile-' + j).classList.toggle('on', j === i));
+  $('#expect').innerHTML = '<b>What to expect:</b> ' + esc(samples[i].blurb);
+  fill(samples[i].applicant);
+  $('#err').style.display = 'none';
+}
+
+function fill(a){
+  const docs = {}; (a.documents || []).forEach(d => docs[d.type] = d);
+  const today = new Date(), plus = n => new Date(today.getTime() + n*864e5).toISOString().slice(0,10);
+  $('#name').value = a.name || '';
+  $('#dob').value = a.dob || '';
+  $('#pan').value = a.pan || '';
+  $('#nationality').value = a.nationality || '';
+  $('#country').value = a.country_of_residence || '';
+  $('#occupation').value = a.occupation || '';
+  $('#volume').value = a.expected_monthly_volume ?? 0;
+  $('#pep').checked = !!a.is_pep;
+  $('#hasId').checked = !!docs.identity_proof;
+  $('#idExpiry').value = (docs.identity_proof && docs.identity_proof.expiry) || plus(700);
+  $('#hasAddr').checked = !!docs.address_proof;
+  $('#addrIssue').value = (docs.address_proof && docs.address_proof.issue_date) || plus(-15);
+  $('#addrName').value = (docs.address_proof && docs.address_proof.name_on_doc) || a.name || '';
+  $('#hasPhoto').checked = !!docs.photograph;
+  $('#hasPan').checked = !!docs.pan_card;
+  syncDocs();
+}
+
+function syncDocs(){
+  [['hasId','d-id'],['hasAddr','d-addr'],['hasPhoto','d-photo'],['hasPan','d-pan']].forEach(([c, d]) => {
+    const on = $('#'+c).checked, el = $('#'+d);
+    el.classList.toggle('has', on);
+    const sub = el.querySelector('.sub'); if (sub) sub.classList.toggle('off', !on);
+  });
+}
+
+function build(){
+  const name = $('#name').value.trim(), docs = [];
+  if ($('#hasId').checked) docs.push({type:'identity_proof', name_on_doc:name, expiry:$('#idExpiry').value});
+  if ($('#hasAddr').checked) docs.push({type:'address_proof', name_on_doc:$('#addrName').value.trim() || name, issue_date:$('#addrIssue').value});
+  if ($('#hasPhoto').checked) docs.push({type:'photograph'});
+  if ($('#hasPan').checked) docs.push({type:'pan_card', name_on_doc:name});
+  return {
+    id: samples[sel].applicant.id || 'APP-NEW', name,
+    dob: $('#dob').value, nationality: $('#nationality').value.trim(),
+    country_of_residence: $('#country').value.trim(), applicant_type: 'individual',
+    occupation: $('#occupation').value.trim(), expected_monthly_volume: Number($('#volume').value || 0),
+    pan: $('#pan').value.trim().toUpperCase(), is_pep: $('#pep').checked, documents: docs
+  };
+}
+
+function fail(msg){ const e = $('#err'); e.textContent = msg; e.style.display = 'block'; }
+
+async function check(){
+  $('#err').style.display = 'none';
+  const a = build();
+  if (!a.name) { fail("Please enter the customer's name."); $('#name').focus(); return; }
+  if (!a.dob) { fail('Please enter the date of birth.'); return; }
+  const btn = $('#go'); btn.disabled = true; btn.textContent = 'Agents are working…';
+  try{
+    const r = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(a)});
+    const data = await r.json();
+    if (!r.ok) { fail(data.error || 'Something went wrong.'); return; }
+    if (window.innerWidth <= 980) $('#result').scrollIntoView({behavior:'smooth'});
+    await render(data);
+  } catch(e){ fail('Could not reach the server. Is it still running?'); }
+  finally { btn.disabled = false; btn.textContent = '🔍 Check this application'; }
+}
+
+const ICON = {done:'✓', skip:'–', hold:'!', run:''};
+
+async function render(d){
+  const box = $('#result');
+  box.innerHTML = '<h2><span class="num">3</span> Result</h2><div id="agents"><ul class="steps">' +
+    d.steps.map((s, i) => `<li class="step" id="st-${i}"><span class="dot">${i+1}</span><div><b>${esc(s.title)}</b><small>Waiting…</small></div></li>`).join('') +
+    '</ul></div><div id="final"></div>';
+
+  for (let i = 0; i < d.steps.length; i++){
+    const s = d.steps[i], el = $('#st-' + i);
+    el.classList.add('run'); el.querySelector('.dot').textContent = ''; el.querySelector('small').textContent = 'Working…';
+    await sleep(i === 3 && !s.ran ? 150 : 450);
+    el.classList.remove('run');
+    const cls = !s.ran ? 'skip' : (i === 3 ? 'hold' : 'done');
+    el.classList.add(cls); el.querySelector('.dot').textContent = ICON[cls];
+    el.querySelector('small').textContent = s.status;
+  }
+
+  let h = `<div class="banner ${d.decision}"><h3>${iconFor(d.decision)} ${esc(d.headline)}</h3><p>${esc(d.explanation)}</p></div>`;
+
+  if (d.missing.length)
+    h += `<div class="missing"><b>These are still needed:</b><ul>${d.missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`;
+
+  if (d.risk_score !== null && d.risk_score !== undefined){
+    const col = d.risk_level === 'HIGH' ? '#dc2626' : d.risk_level === 'MEDIUM' ? '#e08a00' : '#16a34a';
+    const len = 282.74, off = len * (1 - d.risk_score / 100);
+    const word = {LOW:'Low risk', MEDIUM:'Medium risk', HIGH:'High risk'}[d.risk_level];
+    h += `<div class="sub-h">Risk score</div><div class="gauge-wrap">
+      <svg class="gauge" viewBox="0 0 200 118">
+        <path d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="#e6e8f1" stroke-width="16" stroke-linecap="round"/>
+        <path id="arc" d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round"
+              stroke-dasharray="${len}" stroke-dashoffset="${len}" style="transition:stroke-dashoffset .9s ease"/>
+        <text x="100" y="92" text-anchor="middle" class="score" fill="${col}" style="font-size:34px;font-weight:800">${d.risk_score}</text>
+        <text x="100" y="112" text-anchor="middle" fill="#667085" style="font-size:12px">out of 100</text>
+      </svg>
+      <div class="gauge-text"><b style="color:${col}">${word}</b><span>Under 20 is low, 20 to 59 is medium, 60 and above is high.</span></div></div>`;
+    setTimeout(() => { const a = $('#arc'); if (a) a.style.strokeDashoffset = off; }, 60);
+  }
+
+  if (d.findings.length){
+    h += '<div class="sub-h">Why? Here is what the system found</div>' + d.findings.map(f =>
+      `<div class="issue ${f.severity}"><span class="tag">${esc(f.tag)}</span><b>${esc(f.title)}</b>
+       <p>${esc(f.detail)}</p><small>Policy rule ${esc(f.rule_id)}: ${esc(f.rule_text)}</small></div>`).join('');
+  } else if (d.checked_policy){
+    h += '<div class="sub-h">Why?</div><div class="allgood">✓ No problems found. The customer passed every policy check.</div>';
+  }
+
+  if (d.escalation){
+    const e = d.escalation;
+    h += `<div class="sub-h">The message the human reviewer receives</div>
+      <div class="slack"><div class="av">🛂</div><div><b>OnboardX</b><span class="t">just now</span>
+      <p>🚨 <b>KYC case needs review: ${esc(e.case_id)}</b></p>
+      <p><span class="k">Customer:</span> ${esc(e.applicant_name)}<br><span class="k">Risk:</span> ${esc(e.risk_score)}/100 (${esc(String(e.risk_level).toLowerCase())})</p>
+      <p><span class="k">Summary:</span> ${esc(e.summary)}</p></div></div>
+      <div class="deliv">Delivery: ${esc(e.delivery)}</div>`;
+  }
+
+  h += `<details><summary>🔧 Technical details (for the curious)</summary>
+    <p><b>What the agents did</b></p><ul>${d.trace.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${d.risk_factors.length ? `<p><b>How the risk score was added up</b></p><pre>${esc(d.risk_factors.join('\n'))}</pre>` : ''}
+    ${d.escalation ? `<p><b>Data sent to n8n</b></p><pre>${esc(JSON.stringify(d.escalation, null, 2))}</pre>` : ''}</details>`;
+
+  $('#final').innerHTML = h;
+}
+
+function iconFor(x){ return {APPROVED:'✅', REJECTED:'⛔', ESCALATED:'👀', PENDING_DOCUMENTS:'📄'}[x] || ''; }
+
+init();
+</script>
+</body>
+</html>

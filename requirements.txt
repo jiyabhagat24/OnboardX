@@ -1,0 +1,7 @@
+langgraph>=0.2
+langchain-core>=0.3
+chromadb>=0.5
+requests>=2.31
+# optional: LLM-written rationale for escalations (set ANTHROPIC_API_KEY)
+anthropic>=0.40
+pytest>=8.0

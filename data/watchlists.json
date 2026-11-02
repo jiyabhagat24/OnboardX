@@ -1,0 +1,5 @@
+{
+  "sanctions": ["Viktor Draven", "Karim Al Zahrani", "Mira Volkoff"],
+  "high_risk_countries": ["Iran", "North Korea", "Myanmar", "Syria", "Afghanistan"],
+  "cash_intensive_occupations": ["jeweller", "casino operator", "money changer", "scrap dealer"]
+}
